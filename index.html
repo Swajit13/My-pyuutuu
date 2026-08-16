@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Letter For Arushi 💌</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #fff0f5;
+            --primary-pink: #ff6b8b;
+            --soft-pink: #ffb6c1;
+            --deep-rose: #d63384;
+            --lavender: #f3e8ff;
+            --accent-yellow: #fff3bf;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --text-dark: #4a3b4e;
+            --text-muted: #7d6b82;
+            --shadow-soft: 0 10px 30px rgba(255, 107, 139, 0.18);
+            --shadow-pop: 0 15px 35px rgba(255, 107, 139, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffeef4 0%, #fce4ec 50%, #f3e5f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+            padding: 1rem;
+        }
+
+        /* Floating background items */
+        .floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatUp 8s infinite linear;
+            opacity: 0.6;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.7; }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            margin: auto;
+        }
+
+        .screen {
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .cute-card {
+            background: var(--card-bg);
+            border: 3px solid #ffccd5;
+            border-radius: 32px;
+            padding: 2.2rem 1.8rem;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        /* Audio Controls Top Bar */
+        .audio-bar {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+        }
+
+        .music-btn {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid var(--soft-pink);
+            color: var(--deep-rose);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 139, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.05);
+            background: #fff;
+        }
+
+        /* Stickers & Cat GIFs */
+        .cat-sticker-img {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            margin: 0.5rem auto 1rem;
+            display: block;
+            filter: drop-shadow(0 8px 15px rgba(255, 107, 139, 0.25));
+            border-radius: 20px;
+        }
+
+        .gif-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        /* Envelope / Letter Box Animation */
+        .envelope-wrapper {
+            cursor: pointer;
+            margin: 1.5rem auto;
+            width: 220px;
+            height: 160px;
+            position: relative;
+            background: #ff758f;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 12px 25px rgba(255, 117, 143, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-5px) scale(1.03);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            border-top: 85px solid #ff4d6d;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-left: 110px solid #ff8fa3;
+            border-right: 110px solid #ff8fa3;
+            border-bottom: 85px solid #ff758f;
+            border-top: 75px solid transparent;
+            border-radius: 0 0 16px 16px;
+            z-index: 2;
+        }
+
+        .letter-preview {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 190px;
+            height: 130px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #d63384;
+            font-weight: 700;
+            padding: 8px;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .envelope-wrapper.open .letter-preview {
+            transform: translateY(-90px);
+            z-index: 4;
+        }
+
+        .stamp {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            z-index: 4;
+            transition: opacity 0.3s;
+        }
+
+        .envelope-wrapper.open .stamp {
+            opacity: 0;
+        }
+
+        /* Typography */
+        h1.title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--deep-rose);
+            margin-bottom: 0.5rem;
+        }
+
+        p.desc {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ffe3ec;
+            color: var(--deep-rose);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            border: 1px solid #ffccd5;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #ff6b8b 0%, #ff85a2 100%);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: var(--shadow-pop);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 18px 35px rgba(255, 107, 139, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--deep-rose);
+            border: 2px solid #ffccd5;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Letter Styling */
+        .scrollable-letter {
+            background: #fffdfa;
+            border: 2px dashed #ffb6c1;
+            border-radius: 20px;
+            padding: 1.5rem 1.2rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 0.98rem;
+            line-height: 1.75;
+            color: #443347;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .scrollable-letter::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollable-letter::-webkit-scrollbar-thumb {
+            background: #ffccd5;
+            border-radius: 10px;
+        }
+
+        .letter-salutation {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--deep-rose);
+            margin-bottom: 0.8rem;
+        }
+
+        .handwritten-sig {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            color: var(--deep-rose);
+            text-align: right;
+            margin-top: 1rem;
+        }
+
+        /* Promises Pills */
+        .promise-pill {
+            background: white;
+            border: 2px solid #ffe3ec;
+            border-radius: 18px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .promise-pill:hover {
+            border-color: #ff85a2;
+            transform: translateX(5px);
+            box-shadow: 0 6px 15px rgba(255, 107, 139, 0.12);
+        }
+
+        .pill-icon {
+            font-size: 1.8rem;
+            background: #fff0f5;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .pill-text h4 {
+            font-size: 0.95rem;
+            color: var(--deep-rose);
+            margin-bottom: 2px;
+        }
+
+        .pill-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Runaway "No" Button */
+        .forgive-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 1.5rem;
+            position: relative;
+            min-height: 80px;
+        }
+
+        #btnYes {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            font-size: 1.15rem;
+            padding: 1rem 2.2rem;
+            animation: pulseGreen 2s infinite;
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+            70% { box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        #btnNo {
+            background: #f1f3f5;
+            color: #868e96;
+            border: 2px solid #dee2e6;
+            transition: all 0.15s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Virtual Hugs Generator */
+        .hug-counter-box {
+            background: #fff5f7;
+            border: 2px dashed #ff85a2;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin: 1.2rem 0;
+            text-align: center;
+        }
+
+        .hug-count-num {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--deep-rose);
+        }
+
+        @media (max-width: 480px) {
+            .cute-card {
+                padding: 1.8rem 1.2rem;
+                border-radius: 26px;
+            }
+            h1.title { font-size: 1.6rem; }
+            .btn {
+                padding: 0.8rem 1.6rem;
+                font-size: 0.98rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Emojis / Hearts Background -->
+    <div class="floating-bg" id="floatingBg"></div>
+
+    <!-- Music Player Toggle -->
+    <div class="audio-bar">
+        <button class="music-btn" id="musicToggle">
+            <span id="musicIcon">🎵</span>
+            <span id="musicLabel">Play Melody</span>
+        </button>
+    </div>
+
+    <div class="app-container">
+
+        <!-- SCREEN 1: THE MYSTERY MAILBOX -->
+        <div class="screen active" id="screen1">
+            <div class="cute-card">
+                <span class="badge">🌸 Special Delivery For You</span>
+                <h1 class="title">Hey Arushi... ✨</h1>
+                <p class="desc">Someone who loves you made a little something from the bottom of their heart.</p>
+
+                <!-- Interactive Envelope -->
+                <div class="envelope-wrapper" id="envelopeBox" onclick="openEnvelope()">
+                    <div class="envelope-flap"></div>
+                    <div class="letter-preview">
+                        <span>💌 A message for Arushi</span>
+                        <span style="font-size: 0.65rem; color: #aaa; margin-top: 4px;">(Tap to open)</span>
+                    </div>
+                    <div class="envelope-pocket"></div>
+                    <div class="stamp">💖</div>
+                </div>
+
+                <div class="gif-container">
+                    <img src="https://media.tenor.com/7sA5mQj4gL8AAAAi/milk-and-mocha.gif" alt="Cute Cat" class="cat-sticker-img" onerror="this.src='https://media.giphy.com/media/ICOgUNjpvO0PC/giphy.gif'">
+                </div>
+
+                <button class="btn" onclick="openEnvelope()">
+                    Open Your Letter ✉️
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: THE APOLOGY LETTER -->
+        <div class="screen" id="screen2">
+            <div class="cute-card">
+                <span class="badge">🥺 From My Whole Heart</span>
+                <h1 class="title">I'm Truly Sorry, Arushi</h1>
+
+                <div class="gif-container">
+                    <img src="https://media.tenor.com/Z4w2f0n2hGIAAAAi/peach-cat.gif" alt="Sad Apology Cat" class="cat-sticker-img" onerror="this.src='https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif'">
+                </div>
+
+                <div class="scrollable-letter">
+                    <div class="letter-salutation">Dear Arushi,</div>
+                    <p>
+                        I am writing this because a simple text could never explain how genuinely sorry I am.
+                    </p>
+                    <p>
+                        Looking back, I realize that I was being <strong>overly possessive, overthinking, and extra</strong>. In doing that, I ended up putting pressure on you and causing hurt when all I ever wanted was to make you happy.
+                    </p>
+                    <p>
+                        That was completely my mistake, and I own up to it. You should never feel restricted, overwhelmed, or like you have to pretend.
+                    </p>
+                    <p>
+                        I love and miss the <strong>real Arushi</strong>—the cheerful, smiling, carefree girl you are. You deserve all the peace, freedom, and unconditional respect in the world.
+                    </p>
+                    <p>
+                        I want us to heal and be happy together. I'm learning, growing, and promise to do so much better.
+                    </p>
+                    <div class="handwritten-sig">With all my love & apologies ❤️</div>
+                </div>
+
+                <button class="btn" onclick="nextScreen(3)">
+                    See My Promises to You 🌿
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: MY PROMISES TO YOU -->
+        <div class="screen" id="screen3">
+            <div class="cute-card">
+                <span class="badge">🌱 What I Promise You</span>
+                <h1 class="title">For My Arushi ✨</h1>
+                <p class="desc">Here are 3 genuine promises I am making to you:</p>
+
+                <div class="promise-pill">
+                    <div class="pill-icon">🌸</div>
+                    <div class="pill-text">
+                        <h4>Zero Possessiveness & 100% Trust</h4>
+                        <p>Giving you your space to breathe and trusting you unconditionally without overthinking.</p>
+                    </div>
+                </div>
+
+                <div class="promise-pill">
+                    <div class="pill-icon">💬</div>
+                    <div class="pill-text">
+                        <h4>Patience & Calm Listening</h4>
+                        <p>Always listening to your feelings first, understanding your view, and never reacting in anger.</p>
+                    </div>
+                </div>
+
+                <div class="promise-pill">
+                    <div class="pill-icon">💖</div>
+                    <div class="pill-text">
+                        <h4>Loving the Authentic You</h4>
+                        <p>Just be the Arushi you've always been. You never have to pretend or change for me.</p>
+                    </div>
+                </div>
+
+                <div class="gif-container" style="margin-top: 0.8rem;">
+                    <img src="https://media.tenor.com/21J8Wqg2u_8AAAAi/milk-and-mocha-hug.gif" alt="Cute Hug" class="cat-sticker-img" style="height: 110px;" onerror="this.src='https://media.giphy.com/media/3oz8xRF0v9WMAUVLNK/giphy.gif'">
+                </div>
+
+                <button class="btn" onclick="nextScreen(4)">
+                    One Small Question... 🥺👉👈
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: WILL YOU FORGIVE ME (RUNAWAY BUTTON) -->
+        <div class="screen" id="screen4">
+            <div class="cute-card" id="questionCard">
+                <span class="badge">🥺 The Moment of Truth</span>
+                <h1 class="title">Will You Forgive Me, Arushi?</h1>
+                <p class="desc" id="questionSubtitle">Can we please leave the sadness behind and start fresh? ❤️</p>
+
+                <div class="gif-container">
+                    <img id="askCatGif" src="https://media.tenor.com/Hn2eE0K75bEAAAAi/milk-and-mocha-cry.gif" alt="Pleading Cat" class="cat-sticker-img" onerror="this.src='https://media.giphy.com/media/ISOckXUybVfQ4/giphy.gif'">
+                </div>
+
+                <!-- Interactive Hugs Counter -->
+                <div class="hug-counter-box">
+                    <p style="font-size: 0.85rem; color: #888; margin-bottom: 4px;">Tap to send virtual hugs:</p>
+                    <div class="hug-count-num" id="hugCountDisplay">0</div>
+                    <button class="btn btn-outline" style="padding: 0.5rem 1.2rem; font-size: 0.85rem; margin-top: 6px;" onclick="sendHug()">
+                        Send 1 More Hug 🤗
+                    </button>
+                </div>
+
+                <!-- Action Buttons: YES vs RUNAWAY NO -->
+                <div class="forgive-actions" id="actionArea">
+                    <button class="btn" id="btnYes" onclick="celebrateForgiveness()">
+                        YES, I forgive you! 🥰
+                    </button>
+                    <button class="btn" id="btnNo" onmouseover="runAwayBtn()" onclick="runAwayBtn()">
+                        No 😤
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: FINAL CELEBRATION -->
+        <div class="screen" id="screen5">
+            <div class="cute-card" style="border-color: #a7f3d0; background: #f0fdf4;">
+                <span class="badge" style="background: #d1fae5; color: #065f46; border-color: #6ee7b7;">🎉 YOU MADE MY DAY!</span>
+                <h1 class="title" style="color: #059669;">YAY! Thank You Arushi! 🌸💖</h1>
+                <p class="desc" style="color: #065f46;">
+                    You have the kindest heart in the universe. I promise I will make you smile every single day and never let you down again!
+                </p>
+
+                <div class="gif-container">
+                    <img src="https://media.tenor.com/gU8HnJq6XmUAAAAi/milk-and-mocha-happy.gif" alt="Happy Dancing Cats" class="cat-sticker-img" style="width: 170px; height: 170px;" onerror="this.src='https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif'">
+                </div>
+
+                <div style="background: white; border-radius: 18px; padding: 1.2rem; border: 2px solid #bbf7d0; margin-bottom: 1.5rem;">
+                    <p style="font-size: 1rem; color: #047857; font-weight: 700;">
+                        💌 Official Certificate of Second Chance
+                    </p>
+                    <p style="font-size: 0.85rem; color: #4b5563; margin-top: 4px;">
+                        Awarded to the sweetest girl, <strong>Arushi</strong>. Valid for infinite hugs, smiles, and endless love! ✨
+                    </p>
+                </div>
+
+                <button class="btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="launchInfiniteConfetti()">
+                    More Fireworks! 🎆✨
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Floating Emojis Background
+        const bg = document.getElementById('floatingBg');
+        const emojis = ['💖', '🌸', '✨', '💕', '🌷', '🥺', '🍓', '🎀'];
+
+        for (let i = 0; i < 20; i++) {
+            const span = document.createElement('span');
+            span.className = 'floating-heart';
+            span.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            span.style.left = Math.random() * 95 + '%';
+            span.style.animationDelay = (Math.random() * 8) + 's';
+            span.style.animationDuration = (Math.random() * 5 + 6) + 's';
+            bg.appendChild(span);
+        }
+
+        // Screen Navigation
+        function nextScreen(screenNum) {
+            playPopSound();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const next = document.getElementById('screen' + screenNum);
+            if (next) {
+                next.classList.add('active');
+            }
+        }
+
+        // Envelope Open Action
+        function openEnvelope() {
+            const env = document.getElementById('envelopeBox');
+            env.classList.add('open');
+            playChimeSound();
+            setTimeout(() => {
+                nextScreen(2);
+            }, 850);
+        }
+
+        // Hugs Counter
+        let hugs = 0;
+        function sendHug() {
+            hugs++;
+            document.getElementById('hugCountDisplay').innerText = hugs + ' 🤗';
+            playPopSound();
+            
+            confetti({
+                particleCount: 15,
+                spread: 50,
+                origin: { y: 0.7 },
+                colors: ['#ff6b8b', '#ffb6c1', '#ffd166']
+            });
+
+            if (hugs >= 5) {
+                document.getElementById('btnYes').style.transform = 'scale(1.15)';
+                document.getElementById('btnYes').innerText = 'YES, I forgive you! 🥰💖';
+            }
+        }
+
+        // Runaway "NO" Button
+        let noClickCount = 0;
+        const noTexts = [
+            "Are you sure? 🥺",
+            "Please think again! 💔",
+            "Look at the sad kitten! 🐱",
+            "Give me one chance? 🌸",
+            "You can't click me! 😜",
+            "I'm too fast! 🏃💨",
+            "Just click YES already! 🥰"
+        ];
+
+        function runAwayBtn() {
+            const btnNo = document.getElementById('btnNo');
+            const btnYes = document.getElementById('btnYes');
+            
+            noClickCount++;
+            playPopSound();
+
+            btnNo.innerText = noTexts[noClickCount % noTexts.length];
+
+            const currentScale = 1 + (noClickCount * 0.08);
+            btnYes.style.transform = `scale(${Math.min(currentScale, 1.45)})`;
+
+            const randomX = (Math.random() - 0.5) * 220;
+            const randomY = (Math.random() - 0.5) * 120;
+            
+            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        // Celebration & Fireworks
+        function celebrateForgiveness() {
+            playVictoryChime();
+            nextScreen(5);
+
+            const count = 200;
+            const defaults = { origin: { y: 0.7 } };
+
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, {
+                    particleCount: Math.floor(count * particleRatio)
+                }));
+            }
+
+            fire(0.25, { spread: 26, startVelocity: 55, colors: ['#ff6b8b', '#ff85a2'] });
+            fire(0.2, { spread: 60, colors: ['#a7f3d0', '#34d399'] });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, colors: ['#ffd166', '#ffb6c1'] });
+            fire(0.1, { spread: 120, startVelocity: 45 });
+        }
+
+        function launchInfiniteConfetti() {
+            playChimeSound();
+            confetti({
+                particleCount: 80,
+                spread: 90,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // Web Audio Synthesizer
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let melodyInterval = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', gainVal = 0.12) {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playPopSound() {
+            playTone(587.33, 0.1, 'sine', 0.1);
+        }
+
+        function playChimeSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, i) => setTimeout(() => playTone(n, 0.6, 'triangle', 0.15), i * 120));
+        }
+
+        function playVictoryChime() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            notes.forEach((n, i) => setTimeout(() => playTone(n, 0.8, 'triangle', 0.2), i * 150));
+        }
+
+        const romanticNotes = [
+            { f: 440.00, d: 0.8 },
+            { f: 523.25, d: 0.8 },
+            { f: 659.25, d: 1.0 },
+            { f: 587.33, d: 0.8 },
+            { f: 523.25, d: 1.2 },
+            { f: 392.00, d: 0.8 },
+            { f: 440.00, d: 1.4 }
+        ];
+        let noteIdx = 0;
+
+        document.getElementById('musicToggle').addEventListener('click', function() {
+            getAudioContext();
+            if (!isMusicPlaying) {
+                isMusicPlaying = true;
+                this.style.background = '#ffccd5';
+                document.getElementById('musicIcon').innerText = '🔊';
+                document.getElementById('musicLabel').innerText = 'Playing ✨';
+
+                playMelodyStep();
+                melodyInterval = setInterval(playMelodyStep, 850);
+            } else {
+                isMusicPlaying = false;
+                clearInterval(melodyInterval);
+                this.style.background = 'rgba(255, 255, 255, 0.9)';
+                document.getElementById('musicIcon').innerText = '🎵';
+                document.getElementById('musicLabel').innerText = 'Play Melody';
+            }
+        });
+
+        function playMelodyStep() {
+            if (!isMusicPlaying) return;
+            const note = romanticNotes[noteIdx % romanticNotes.length];
+            playTone(note.f, note.d, 'sine', 0.08);
+            noteIdx++;
+        }
+    </script>
+</body>
+</html>
